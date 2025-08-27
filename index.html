@@ -1,0 +1,436 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Plantation Program 2025-26</title>
+    <!-- Use Tailwind CSS for modern, responsive styling -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        /* Custom styles for the app */
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #1a202c;
+            color: #e2e8f0;
+        }
+        .container {
+            max-width: 900px;
+        }
+        .card {
+            background-color: #2d3748;
+            border-radius: 12px;
+            padding: 24px;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+        }
+        input, select, button {
+            border-radius: 8px;
+        }
+        .btn-primary {
+            background-color: #48bb78;
+            color: white;
+            padding: 12px 24px;
+            font-weight: bold;
+            transition: transform 0.2s ease-in-out;
+        }
+        .btn-primary:hover {
+            transform: translateY(-2px);
+        }
+        .btn-secondary {
+            background-color: #4a5568;
+            color: #e2e8f0;
+            padding: 8px 16px;
+            font-weight: bold;
+        }
+        .btn-secondary:hover {
+            background-color: #718096;
+        }
+        .list-item {
+            border-bottom: 1px solid #4a5568;
+        }
+        .progress-bar {
+            background-color: #4a5568;
+            height: 10px;
+            border-radius: 5px;
+            overflow: hidden;
+        }
+        .progress-fill {
+            height: 100%;
+            background-color: #48bb78;
+            transition: width 0.5s ease-in-out;
+        }
+    </style>
+</head>
+<body class="p-6 md:p-12 min-h-screen">
+
+    <!-- Main Application Container -->
+    <div class="container mx-auto">
+        <!-- Header -->
+        <header class="text-center mb-10">
+            <h1 class="text-4xl md:text-5xl font-extrabold text-green-400 mb-2">Green City, Clean City</h1>
+            <p class="text-lg text-gray-400">Plantation Program 2025-26 by S.B. Patil Students</p>
+        </header>
+
+        <!-- Dashboard Section -->
+        <section id="dashboard-section" class="card mb-10 text-center">
+            <h2 class="text-2xl font-bold mb-4">Program Dashboard</h2>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <div class="bg-gray-700 p-4 rounded-lg">
+                    <p class="text-sm text-gray-400">Total Students Registered</p>
+                    <p id="totalStudents" class="text-3xl font-bold text-white">0</p>
+                </div>
+                <div class="bg-gray-700 p-4 rounded-lg">
+                    <p class="text-sm text-gray-400">Total Trees Planted</p>
+                    <p id="totalTrees" class="text-3xl font-bold text-white">0</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- Student Registration Section -->
+        <section id="registration-section" class="card mb-10">
+            <h2 class="text-2xl font-bold mb-4">Student Registration</h2>
+            <form id="student-form" class="space-y-4">
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                    <!-- Student Name Input -->
+                    <div>
+                        <label for="studentName" class="block text-gray-300 font-semibold mb-1">Student Name</label>
+                        <input type="text" id="studentName" placeholder="Enter student's name" required
+                               class="w-full p-3 bg-gray-700 text-white border border-gray-600 focus:outline-none focus:border-green-500 transition-colors">
+                    </div>
+                    <!-- Department Input -->
+                    <div>
+                        <label for="department" class="block text-gray-300 font-semibold mb-1">Department</label>
+                        <input type="text" id="department" placeholder="e.g., Computer Science" required
+                               class="w-full p-3 bg-gray-700 text-white border border-gray-600 focus:outline-none focus:border-green-500 transition-colors">
+                    </div>
+                    <!-- Roll Number Input -->
+                    <div>
+                        <label for="rollNo" class="block text-gray-300 font-semibold mb-1">Roll Number</label>
+                        <input type="text" id="rollNo" placeholder="e.g., 12345" required
+                               class="w-full p-3 bg-gray-700 text-white border border-gray-600 focus:outline-none focus:border-green-500 transition-colors">
+                    </div>
+                </div>
+                <!-- Submit Button -->
+                <button type="submit" class="btn-primary w-full md:w-auto">Register Student</button>
+            </form>
+        </section>
+
+        <!-- Registered Students List -->
+        <section id="students-list-section" class="card">
+            <div class="flex flex-col md:flex-row md:items-center justify-between mb-4">
+                <h2 class="text-2xl font-bold">Registered Students</h2>
+                <div class="mt-4 md:mt-0 w-full md:w-1/2">
+                    <input type="text" id="searchFilter" placeholder="Search by name or roll number..."
+                           class="w-full p-3 bg-gray-700 text-white border border-gray-600 rounded-lg focus:outline-none focus:border-green-500 transition-colors">
+                </div>
+            </div>
+            <div id="students-list" class="space-y-6">
+                <!-- Student data will be dynamically loaded here -->
+                <p id="loading" class="text-center text-gray-400">Loading student data...</p>
+            </div>
+        </section>
+
+        <!-- Modal for adding a new plant -->
+        <div id="plant-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black bg-opacity-75">
+            <div class="bg-gray-800 p-8 rounded-lg shadow-xl w-full max-w-lg">
+                <div class="flex justify-between items-center mb-4">
+                    <h3 class="text-xl font-bold text-white">Add New Plant</h3>
+                    <button id="close-modal-btn" class="text-gray-400 hover:text-white">&times;</button>
+                </div>
+                <form id="plant-form" class="space-y-4">
+                    <div>
+                        <label for="plantName" class="block text-sm font-medium text-gray-400">Plant Name</label>
+                        <input type="text" id="plantName" required class="w-full p-2 mt-1 bg-gray-700 text-white rounded-md border border-gray-600">
+                    </div>
+                    <div>
+                        <label for="plantType" class="block text-sm font-medium text-gray-400">Plant Type</label>
+                        <input type="text" id="plantType" required class="w-full p-2 mt-1 bg-gray-700 text-white rounded-md border border-gray-600">
+                    </div>
+                    <div>
+                        <label for="plantationDate" class="block text-sm font-medium text-gray-400">Plantation Date</label>
+                        <input type="date" id="plantationDate" required class="w-full p-2 mt-1 bg-gray-700 text-white rounded-md border border-gray-600">
+                    </div>
+                    <div>
+                        <label for="plantLocation" class="block text-sm font-medium text-gray-400">Google Location (Lat, Lng)</label>
+                        <div class="flex space-x-2">
+                            <input type="text" id="plantLocation" placeholder="e.g., 18.5204, 73.8567" required class="flex-1 p-2 mt-1 bg-gray-700 text-white rounded-md border border-gray-600">
+                            <button type="button" id="get-location-btn" class="btn-secondary whitespace-nowrap">Get Current Location</button>
+                        </div>
+                    </div>
+                    <input type="hidden" id="currentStudentId">
+                    <button type="submit" class="btn-primary w-full mt-4">Save Plant</button>
+                </form>
+            </div>
+        </div>
+
+        <!-- Custom Alert/Message Modal -->
+        <div id="message-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black bg-opacity-75">
+            <div class="bg-gray-800 p-6 rounded-lg shadow-xl w-full max-w-sm text-center">
+                <p id="message-content" class="text-white text-lg mb-4"></p>
+                <button id="close-message-btn" class="btn-primary w-full">OK</button>
+            </div>
+        </div>
+
+    </div>
+
+    <script>
+        // Global array to hold student data
+        let students = [];
+        const STORAGE_KEY = 'plantationProgramData';
+        
+        // --- 1. DATA PERSISTENCE & MANAGEMENT ---
+
+        /**
+         * Loads data from local storage.
+         * @returns {Array} The array of student objects.
+         */
+        function loadData() {
+            try {
+                const data = localStorage.getItem(STORAGE_KEY);
+                return data ? JSON.parse(data) : [];
+            } catch (e) {
+                console.error("Error loading data from local storage:", e);
+                return [];
+            }
+        }
+
+        /**
+         * Saves the current student data to local storage.
+         */
+        function saveData() {
+            try {
+                localStorage.setItem(STORAGE_KEY, JSON.stringify(students));
+            } catch (e) {
+                console.error("Error saving data to local storage:", e);
+            }
+        }
+
+        /**
+         * Renders the list of students and their planted trees on the page.
+         */
+        function renderStudents() {
+            const studentsList = document.getElementById('students-list');
+            const searchFilter = document.getElementById('searchFilter').value.toLowerCase();
+            const totalStudentsDisplay = document.getElementById('totalStudents');
+            const totalTreesDisplay = document.getElementById('totalTrees');
+
+            let filteredStudents = students.filter(student =>
+                student.name.toLowerCase().includes(searchFilter) || student.rollNo.includes(searchFilter)
+            );
+            
+            studentsList.innerHTML = ''; // Clear the list
+
+            if (filteredStudents.length === 0) {
+                studentsList.innerHTML = '<p class="text-center text-gray-400">No students match your search. Try a different name or roll number.</p>';
+            }
+
+            filteredStudents.forEach(student => {
+                const studentDiv = document.createElement('div');
+                studentDiv.classList.add('card', 'space-y-4', 'mb-6');
+
+                const plantsCount = student.plants.length;
+                const progressPercentage = (plantsCount / 5) * 100;
+
+                studentDiv.innerHTML = `
+                    <div class="flex flex-col md:flex-row md:items-center justify-between">
+                        <div>
+                            <p class="text-xl font-bold text-white">${student.name}</p>
+                            <p class="text-sm text-gray-400">Roll No: ${student.rollNo} | Dept: ${student.department}</p>
+                            <p class="mt-2 text-green-300 font-semibold">Trees Planted: ${plantsCount} / 5</p>
+                        </div>
+                        <button data-id="${student.id}" class="add-plant-btn btn-secondary mt-4 md:mt-0">
+                            Add Plant
+                        </button>
+                    </div>
+                    <div class="progress-bar my-2">
+                        <div class="progress-fill" style="width: ${progressPercentage}%;"></div>
+                    </div>
+                    <div id="plants-list-${student.id}" class="mt-4">
+                        <!-- Plant details will be loaded here dynamically -->
+                    </div>
+                `;
+                studentsList.appendChild(studentDiv);
+
+                // Render the plants for this student
+                const plantsListDiv = document.getElementById(`plants-list-${student.id}`);
+                if (student.plants.length > 0) {
+                    student.plants.forEach(plant => {
+                        const plantDiv = document.createElement('div');
+                        plantDiv.classList.add('flex', 'flex-col', 'sm:flex-row', 'items-start', 'sm:items-center', 'justify-between', 'py-2', 'list-item');
+                        plantDiv.innerHTML = `
+                            <div>
+                                <p class="text-gray-200 font-medium">${plant.plantName} (${plant.plantType})</p>
+                                <p class="text-xs text-gray-500">Planted on: ${plant.plantationDate}</p>
+                                <p class="text-xs text-gray-500">Location: ${plant.location}</p>
+                            </div>
+                            <a href="https://www.google.com/maps/search/?api=1&query=${plant.location}" target="_blank" class="text-xs text-blue-400 hover:text-blue-200 underline mt-2 sm:mt-0">
+                                View on Google Maps
+                            </a>
+                        `;
+                        plantsListDiv.appendChild(plantDiv);
+                    });
+                } else {
+                    plantsListDiv.innerHTML = `<p class="text-gray-400 text-sm italic">No plants registered yet.</p>`;
+                }
+
+                // Attach event listener for the 'Add Plant' button
+                const addPlantBtn = studentDiv.querySelector('.add-plant-btn');
+                addPlantBtn.addEventListener('click', () => {
+                    openPlantModal(student.id);
+                });
+            });
+
+            // Update dashboard totals
+            totalStudentsDisplay.textContent = students.length;
+            const totalTrees = students.reduce((sum, student) => sum + student.plants.length, 0);
+            totalTreesDisplay.textContent = totalTrees;
+        }
+
+        // --- 2. UI ELEMENTS & EVENT LISTENERS ---
+        const studentForm = document.getElementById('student-form');
+        const plantModal = document.getElementById('plant-modal');
+        const closeModalBtn = document.getElementById('close-modal-btn');
+        const plantForm = document.getElementById('plant-form');
+        const getLocationBtn = document.getElementById('get-location-btn');
+        const currentStudentIdInput = document.getElementById('currentStudentId');
+        const messageModal = document.getElementById('message-modal');
+        const messageContent = document.getElementById('message-content');
+        const closeMessageBtn = document.getElementById('close-message-btn');
+        const searchFilter = document.getElementById('searchFilter');
+
+        /**
+         * Shows a custom message modal instead of using alert().
+         * @param {string} message - The message to display.
+         */
+        function showMessage(message) {
+            messageContent.textContent = message;
+            messageModal.classList.remove('hidden');
+            messageModal.classList.add('flex');
+        }
+
+        /**
+         * Closes the message modal.
+         */
+        function closeMessage() {
+            messageModal.classList.add('hidden');
+            messageModal.classList.remove('flex');
+        }
+        closeMessageBtn.addEventListener('click', closeMessage);
+
+        /**
+         * Handles the student registration form submission.
+         * @param {Event} event - The form submission event.
+         */
+        studentForm.addEventListener('submit', (event) => {
+            event.preventDefault();
+
+            const studentName = document.getElementById('studentName').value;
+            const department = document.getElementById('department').value;
+            const rollNo = document.getElementById('rollNo').value;
+
+            // Create a new student object with a unique ID
+            const newStudent = {
+                id: Date.now().toString(), // Simple unique ID
+                name: studentName,
+                department: department,
+                rollNo: rollNo,
+                plants: [] // Start with an empty array of plants
+            };
+
+            // Add the new student to the global array
+            students.push(newStudent);
+            saveData();
+            renderStudents();
+            studentForm.reset();
+        });
+
+        /**
+         * Handles the plant form submission.
+         * @param {Event} event - The form submission event.
+         */
+        plantForm.addEventListener('submit', (event) => {
+            event.preventDefault();
+
+            const studentId = currentStudentIdInput.value;
+            const plantName = document.getElementById('plantName').value;
+            const plantType = document.getElementById('plantType').value;
+            const plantationDate = document.getElementById('plantationDate').value;
+            const plantLocation = document.getElementById('plantLocation').value;
+
+            // Find the student in the global array by their ID
+            const student = students.find(s => s.id === studentId);
+
+            if (student) {
+                // Check if the student has already planted 5 trees
+                if (student.plants.length >= 5) {
+                    showMessage("This student has already planted the maximum of 5 trees.");
+                    closePlantModal();
+                    return;
+                }
+
+                const newPlant = {
+                    plantName,
+                    plantType,
+                    plantationDate,
+                    location: plantLocation
+                };
+
+                // Add the new plant to the student's plants array
+                student.plants.push(newPlant);
+                saveData();
+                renderStudents(); // Re-render the UI
+                plantForm.reset();
+                closePlantModal();
+            }
+        });
+
+        /**
+         * Opens the plant registration modal.
+         * @param {string} studentId - The ID of the student to add the plant for.
+         */
+        function openPlantModal(studentId) {
+            currentStudentIdInput.value = studentId;
+            plantModal.classList.remove('hidden');
+            plantModal.classList.add('flex');
+        }
+
+        /**
+         * Closes the plant registration modal.
+         */
+        function closePlantModal() {
+            plantModal.classList.add('hidden');
+            plantModal.classList.remove('flex');
+        }
+        closeModalBtn.addEventListener('click', closePlantModal);
+
+        /**
+         * Gets the user's current geolocation and populates the location input field.
+         */
+        getLocationBtn.addEventListener('click', () => {
+            if (navigator.geolocation) {
+                navigator.geolocation.getCurrentPosition(
+                    (position) => {
+                        const lat = position.coords.latitude.toFixed(6);
+                        const lng = position.coords.longitude.toFixed(6);
+                        document.getElementById('plantLocation').value = `${lat},${lng}`;
+                    },
+                    (error) => {
+                        console.error("Error getting location:", error);
+                        showMessage("Could not get your location. Please enter it manually.");
+                    }
+                );
+            } else {
+                showMessage("Geolocation is not supported by your browser.");
+            }
+        });
+
+        // Add event listener for the search filter input
+        searchFilter.addEventListener('input', renderStudents);
+
+        // --- 3. START THE APPLICATION ---
+        window.onload = () => {
+            students = loadData(); // Load data on page load
+            renderStudents(); // Render the initial state
+        };
+    </script>
+</body>
+</html>
